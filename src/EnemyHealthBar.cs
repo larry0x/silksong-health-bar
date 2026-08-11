@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace SilksongHealthBar
 {
     /// <summary>
-    /// The bar that floats above a normal enemy: a grey fill on a translucent
+    /// The bar that floats above a normal enemy: a red fill on a translucent
     /// black ground, with "current/max" written above it.
     ///
     /// The bar and the numbers live on two world-space canvases that are not

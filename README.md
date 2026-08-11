@@ -8,7 +8,7 @@ This is a fork of [ShowDamage&HealthBar](https://github.com/jcx515250418qq/Silks
 
 ## What it does
 
-- Hit a normal enemy and a grey bar appears above it, showing `current/max`. It fades 1.5 seconds after the last hit.
+- Hit a normal enemy and a red bar appears above it, showing `current/max`. It fades 1.5 seconds after the last hit.
 - Hit something with more than 105 health and a wide bar appears at the bottom of the screen instead. It stays up while you are near the fight.
 - The bar for an enemy you have not hit stays hidden, so nothing is spoiled and nothing clutters the screen.
 

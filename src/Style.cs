@@ -32,9 +32,18 @@ namespace SilksongHealthBar
         /// <summary>Below this fraction the numbers turn white, to stay readable.</summary>
         internal const float LowHealthWhiteFraction = 0.49f;
 
+        /// <summary>
+        /// Crimson, #DC143C. Upstream drew both bars in a light grey,
+        /// #beb8b8, and kept this red for its damage numbers: it is the
+        /// value its config panel writes when you reset it to defaults.
+        /// So it is the mod's own red, rather than one invented here, and
+        /// it is a health bar red rather than a pure #FF0000.
+        /// </summary>
+        private static readonly Color BarRed = Rgba(0xdc, 0x14, 0x3c, 0xff);
+
         internal static class Enemy
         {
-            internal static readonly Color Fill = Rgba(0xbe, 0xb8, 0xb8, 0xff);
+            internal static readonly Color Fill = BarRed;
             internal static readonly Color Background = Rgba(0x00, 0x00, 0x00, 0x85);
             internal static readonly Color Numbers = Rgba(0x0e, 0x04, 0x04, 0xff);
 
@@ -65,7 +74,7 @@ namespace SilksongHealthBar
 
         internal static class Boss
         {
-            internal static readonly Color Fill = Rgba(0xbe, 0xb8, 0xb8, 0xff);
+            internal static readonly Color Fill = BarRed;
             internal static readonly Color Background = Rgba(0xff, 0xff, 0xff, 0x50);
             internal static readonly Color Numbers = Rgba(0x0e, 0x04, 0x04, 0xff);
 
