@@ -18,18 +18,27 @@
     <LangVersion>latest</LangVersion>
     <Version>1.0.0</Version>
 
-    <!-- Three files in the installed folder, so no .pdb and no framework subdirectory. -->
+    <!--
+      Three entries in the installed folder and nothing else, so drop the .pdb,
+      the framework subdirectory, and the deps.json. Nothing reads a deps file
+      here: Doorstop hands the assembly to the game's own Mono runtime, which
+      resolves by probing, not by manifest.
+    -->
     <DebugType>none</DebugType>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
 
     <!-- Unity's assemblies are .NET Framework, which trips these on a netstandard build. -->
     <NoWarn>$(NoWarn);CS1701;CS1702;NU1701</NoWarn>
 
     <RepoRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..'))</RepoRoot>
-    <OutDir Condition="'$(OutDir)' == ''">$(RepoRoot)build/</OutDir>
 
-    <!-- The folder to copy to ~/silksong-health-bar. -->
-    <InstallDir>$(RepoRoot)out/</InstallDir>
+    <!--
+      out/ is not a staging area that gets copied somewhere else: it is the
+      installed mod, and Steam's launch options point straight into it. So
+      build directly here, rather than building elsewhere and copying.
+    -->
+    <OutDir Condition="'$(OutDir)' == ''">$(RepoRoot)out/</OutDir>
   </PropertyGroup>
 
   <!--
@@ -81,19 +90,22 @@
   </Target>
 
   <!--
-    Assemble the installable folder. Keeping this in the build means a plain
-    'dotnet build -c Release' produces something ready to copy, with no extra
-    step to remember.
+    Finish the installed folder off with the two files that are not compiled.
+    They are symlinked rather than copied, so the tracked file in the
+    repository is the only copy there is: editing runtime/run.sh changes what
+    the next launch runs, with no build in between, and no chance of out/
+    quietly holding a stale version of either.
+
+    The links are relative, so the clone can be moved or renamed and they still
+    resolve. run.sh works out its own directory with `pwd -P`, which lands on
+    out/, the real directory holding the .dll and the .so, rather than on the
+    directory the link points into.
   -->
-  <Target Name="AssembleInstallFolder" AfterTargets="Build">
-    <ItemGroup>
-      <Payload Include="$(TargetPath)" />
-      <Payload Include="$(RepoRoot)runtime/run.sh" />
-      <Payload Include="$(RepoRoot)third_party/libdoorstop.so" />
-    </ItemGroup>
-    <Copy SourceFiles="@(Payload)" DestinationFolder="$(InstallDir)" />
-    <Exec Command="chmod +x &quot;$(InstallDir)run.sh&quot;" />
-    <Message Importance="high" Text="Ready to install: $(InstallDir)" />
+  <Target Name="LinkRuntimeFiles" AfterTargets="Build">
+    <Exec Command="ln -sfn ../runtime/run.sh &quot;$(OutDir)run.sh&quot;" />
+    <Exec Command="ln -sfn ../third_party/libdoorstop.so &quot;$(OutDir)libdoorstop.so&quot;" />
+    <Message Importance="high" Text="Installed to $(OutDir)" />
+    <Message Importance="high" Text="Steam launch options: $(OutDir)run.sh %25command%25" />
   </Target>
 
 </Project>

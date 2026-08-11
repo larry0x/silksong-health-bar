@@ -1,10 +1,12 @@
-# Build outputs
-/build/
+# The installed mod. Built in place; Steam's launch options point into it.
 /out/
+
+# Build intermediates
 obj/
 bin/
 
 # Runtime
 health-bar.log
 
+# macOS
 .DS_Store

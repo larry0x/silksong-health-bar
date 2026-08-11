@@ -2,8 +2,10 @@
 default:
   @just --list
 
-# Where the mod is installed. Steam's launch options point at this path.
-prefix := env_var('HOME') / "silksong-health-bar"
+# The mod runs from inside the clone: out/ is the installed folder, and Steam's
+# launch options point straight into it. Move or rename the clone and the launch
+# options need updating, which is what `just launch-option` is for.
+prefix := justfile_directory() / "out"
 
 # ---------------------------------- Build -----------------------------------
 
@@ -52,32 +54,25 @@ managed:
   echo "Set SILKSONG_MANAGED to the '..._Data/Managed' path and try again." >&2
   exit 1
 
-# Remove build outputs
+# Remove the installed folder and build intermediates
 clean:
-  rm -rf out build src/obj src/bin
+  rm -rf "{{ prefix }}" src/obj src/bin
 
 # --------------------------------- Install ----------------------------------
 
-# Build, then replace ~/silksong-health-bar with the result
-install: build
-  #!/usr/bin/env bash
-  set -euo pipefail
-  # Replace rather than merge, so a file dropped from a later version cannot
-  # linger. The only thing lost is the log, which is per-launch anyway.
-  rm -rf "{{ prefix }}"
-  cp -r out "{{ prefix }}"
-  echo "installed to {{ prefix }}"
-  echo
-  echo "Steam > Silksong > Properties > General > Launch Options:"
-  echo "  {{ prefix }}/run.sh %command%"
-  echo
-  echo "Steam > Silksong > Properties > Compatibility:"
-  echo "  the override must be OFF, so the native Linux build runs"
+# Print the line to paste into Steam's launch options for Silksong
+launch-option:
+  @echo "{{ prefix }}/run.sh %command%"
 
-# Remove ~/silksong-health-bar (also clear the Steam launch options by hand)
-uninstall:
-  rm -rf "{{ prefix }}"
-  @echo "removed {{ prefix }}; now clear Silksong's launch options in Steam"
+# What to do in Steam after a first build
+setup:
+  @echo "Steam > Silksong > Properties > General > Launch Options:"
+  @echo "  {{ prefix }}/run.sh %command%"
+  @echo
+  @echo "Steam > Silksong > Properties > Compatibility:"
+  @echo "  the override must be OFF, so the native Linux build runs"
+  @echo
+  @echo "To uninstall, delete this clone. Clear the launch options too."
 
 # ------------------------------- Diagnostics --------------------------------
 
@@ -97,9 +92,13 @@ doctor:
   check() {
     if eval "$2"; then echo "ok       $1"; else echo "MISSING  $1"; status=1; fi
   }
-  check "{{ prefix }}/run.sh is executable"        '[ -x "{{ prefix }}/run.sh" ]'
-  check "{{ prefix }}/libdoorstop.so exists"       '[ -f "{{ prefix }}/libdoorstop.so" ]'
-  check "{{ prefix }}/SilksongHealthBar.dll exists" '[ -f "{{ prefix }}/SilksongHealthBar.dll" ]'
-  check "libdoorstop.so is a 64-bit ELF"           'file -b "{{ prefix }}/libdoorstop.so" | grep -q "ELF 64-bit"'
-  check "Silksong's Managed folder is findable"    'just managed >/dev/null 2>&1'
+  # -x and -f follow symlinks, so these also prove the two links resolve.
+  check "run.sh is executable"                  '[ -x "{{ prefix }}/run.sh" ]'
+  check "libdoorstop.so resolves"               '[ -f "{{ prefix }}/libdoorstop.so" ]'
+  check "SilksongHealthBar.dll exists"          '[ -f "{{ prefix }}/SilksongHealthBar.dll" ]'
+  check "libdoorstop.so is a 64-bit ELF"        'file -bL "{{ prefix }}/libdoorstop.so" | grep -q "ELF 64-bit"'
+  check "Silksong's Managed folder is findable" 'just managed >/dev/null 2>&1'
+  echo
+  echo "launch options should be:"
+  echo "  {{ prefix }}/run.sh %command%"
   exit $status

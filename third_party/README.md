@@ -43,12 +43,14 @@ prints Doorstop's own diagnostics to stderr: which Mono library it found, which
 assembly it is loading, and whether the entrypoint was called. It is the tool to
 reach for when the game starts but `health-bar.log` never appears.
 
-Swap it in over the installed copy, not over the one in this repository:
+Swap it in by replacing the symlink in `out/` with a real file, so the copy
+tracked here is left alone:
 
 ```sh
 curl -sL -o /tmp/doorstop-verbose.zip \
   https://github.com/NeighTools/UnityDoorstop/releases/download/v4.5.0/doorstop_linux_verbose_4.5.0.zip
-unzip -p /tmp/doorstop-verbose.zip x64/libdoorstop.so > ~/silksong-health-bar/libdoorstop.so
+rm out/libdoorstop.so
+unzip -p /tmp/doorstop-verbose.zip x64/libdoorstop.so > out/libdoorstop.so
 ```
 
 Its output goes to the game's stderr, which Steam collects. Launch the game from
@@ -58,4 +60,4 @@ a terminal instead of Big Picture to see it directly:
 steam -applaunch 1030300
 ```
 
-Reinstall with `just install` to put the quiet build back.
+Run `just build` to put the quiet build back: it recreates the symlink.

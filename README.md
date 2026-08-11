@@ -2,7 +2,7 @@
 
 Enemy health bars for **Hollow Knight: Silksong**, for the native Linux build, with no separate mod loader to install.
 
-Everything lives in one folder under your home directory. Install is one `cp`. Uninstall is one `rm -rf`. Nothing is written into the game folder, and nothing is written outside `$HOME`.
+The mod runs from inside this clone. There is no install step and no second copy: `just build` produces `out/`, and Steam's launch options point straight into it. Uninstalling is deleting the clone. Nothing is written into the game folder, and nothing is written outside your home directory.
 
 This is a fork of [ShowDamage&HealthBar](https://github.com/jcx515250418qq/Silksong_HealthBar) by @小海 Xiaohai, cut down to health bars alone.
 
@@ -34,7 +34,7 @@ Steam must _not_ be forcing a compatibility tool for Silksong. Under Proton the 
 
 ## Build
 
-The compile needs Silksong's own UnityEngine assemblies, so it has to happen on the machine the game is installed on.
+The compile needs Silksong's own UnityEngine assemblies, so it has to happen on the machine the game is installed on. Clone it somewhere under your home directory, so the Steam runtime container can see it.
 
 ```sh
 git clone https://github.com/larry0x/silksong-health-bar
@@ -45,34 +45,30 @@ just build
 
 `just build` finds the game by reading Steam's `libraryfolders.vdf`, so a game on a second drive is found too. If it cannot work the path out, it says where it looked; set `SILKSONG_MANAGED` to the `..._Data/Managed` folder and run it again.
 
-The result is `out/`, holding three files.
+The result is `out/`, which is the mod, ready to run.
 
 ```plain
 out/
-├── run.sh
-├── libdoorstop.so
+├── run.sh          -> ../runtime/run.sh
+├── libdoorstop.so  -> ../third_party/libdoorstop.so
 └── SilksongHealthBar.dll
 ```
 
+Two of the three are symlinks back into the tracked tree, so there is only ever one copy of each. Editing `runtime/run.sh` changes what the next launch runs, with no rebuild in between.
+
 Note that `nix develop` fetches the .NET SDK into the Nix store but does not root it there. A weekly `nix-collect-garbage --delete-older-than 30d` can remove it, and the next `nix develop` downloads it again.
 
-## Install
+## Set up Steam
 
-```sh
-just install
-```
+Two things, under Silksong's **Properties**. `just setup` prints them both.
 
-That is `rm -rf ~/silksong-health-bar` followed by `cp -r out ~/silksong-health-bar`. Copying the folder by hand does the same job.
-
-Then set two things in Steam, under Silksong's **Properties**.
-
-1. **General → Launch Options**, exactly this, with your own username:
+1. **General → Launch Options**. Run `just launch-option` and paste what it prints:
 
    ```plain
-   /home/<user>/silksong-health-bar/run.sh %command%
+   /path/to/silksong-health-bar/out/run.sh %command%
    ```
 
-   Use the absolute path. Steam splits this string itself instead of handing it to a shell, so `~` is not expanded and `$HOME` is not substituted.
+   The path has to be absolute. Steam splits this string itself instead of handing it to a shell, so `~` is not expanded and `$HOME` is not substituted. It also depends on where the clone lives, so run `just launch-option` again if you ever move it.
 
 2. **Compatibility**, override switched **off**, so Steam runs the native Linux build.
 
@@ -82,11 +78,9 @@ If reaching Properties through Big Picture is awkward, the same field lives in `
 
 ## Uninstall
 
-```sh
-just uninstall
-```
+Delete the clone, and clear Silksong's launch options in Steam. Leaving the launch options pointing at a script that is gone stops the game from starting at all.
 
-That is `rm -rf ~/silksong-health-bar`. Clear Silksong's launch options in Steam as well, or the game will fail to start looking for a script that is gone.
+To turn the mod off without deleting anything, clear the launch options alone.
 
 ## How it works
 
@@ -116,7 +110,7 @@ The mod's whole contact surface with the game is one type and one field, `Health
 
 ## When something is wrong
 
-Both the launcher and the mod append to `~/silksong-health-bar/health-bar.log`. Read it with `just last-log`, or watch a launch live with `just log`. How far it gets says what broke.
+Both the launcher and the mod append to `out/health-bar.log`. Read it with `just last-log`, or watch a launch live with `just log`. How far it gets says what broke.
 
 | The log | What it means |
 |---|---|
@@ -134,7 +128,7 @@ When it stops after `exec`, swap in Doorstop's verbose build, which reports what
 
 Usually nothing. The mod does not reference the game's own assembly, so a patch that changes game code does not invalidate the build.
 
-Rebuild if the game moves to a new Unity version, which can change the UnityEngine assemblies the mod is compiled against. A `just build && just install` is the whole procedure.
+Rebuild if the game moves to a new Unity version, which can change the UnityEngine assemblies the mod is compiled against. `just build` is the whole procedure; the launch options keep pointing at the same place.
 
 ## Credits
 

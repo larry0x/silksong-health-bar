@@ -43,7 +43,7 @@
           };
 
           shellHook = ''
-            echo "silksong-health-bar: run 'just build', then 'just install'"
+            echo "silksong-health-bar: run 'just build', then 'just setup'"
           '';
         };
       });
