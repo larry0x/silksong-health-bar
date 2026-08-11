@@ -2,12 +2,17 @@
 
   <PropertyGroup>
     <!--
-      netstandard2.0, not net472. The .NET SDK carries netstandard2.0's
-      reference assemblies itself, so the build needs no network. Targeting
-      .NET Framework would pull Microsoft.NETFramework.ReferenceAssemblies from
-      NuGet, and this project is meant to build offline from a clean checkout.
+      netstandard2.1, because that is what Silksong's own assemblies target.
+      Building against 2.0 fails with CS1705 on every UnityEngine reference:
+      "uses netstandard 2.1.0.0 which has a higher version than referenced
+      assembly netstandard 2.0.0.0".
+
+      Not net472 either. The SDK bundles netstandard2.1's reference assemblies
+      as a targeting pack, so the build needs no network, whereas .NET
+      Framework would pull Microsoft.NETFramework.ReferenceAssemblies from
+      NuGet. This project is meant to build offline from a clean checkout.
     -->
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>SilksongHealthBar</AssemblyName>
     <RootNamespace>SilksongHealthBar</RootNamespace>
     <LangVersion>latest</LangVersion>
