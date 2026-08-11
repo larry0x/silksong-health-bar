@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+*.so binary
+*.dll binary
+*.png binary
+
+# The launcher runs under the Steam runtime's /bin/sh, which will not tolerate
+# carriage returns.
+*.sh text eol=lf

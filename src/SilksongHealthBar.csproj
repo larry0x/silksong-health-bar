@@ -1,0 +1,94 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!--
+      netstandard2.0, not net472. The .NET SDK carries netstandard2.0's
+      reference assemblies itself, so the build needs no network. Targeting
+      .NET Framework would pull Microsoft.NETFramework.ReferenceAssemblies from
+      NuGet, and this project is meant to build offline from a clean checkout.
+    -->
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>SilksongHealthBar</AssemblyName>
+    <RootNamespace>SilksongHealthBar</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Version>1.0.0</Version>
+
+    <!-- Three files in the installed folder, so no .pdb and no framework subdirectory. -->
+    <DebugType>none</DebugType>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+
+    <!-- Unity's assemblies are .NET Framework, which trips these on a netstandard build. -->
+    <NoWarn>$(NoWarn);CS1701;CS1702;NU1701</NoWarn>
+
+    <RepoRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..'))</RepoRoot>
+    <OutDir Condition="'$(OutDir)' == ''">$(RepoRoot)build/</OutDir>
+
+    <!-- The folder to copy to ~/silksong-health-bar. -->
+    <InstallDir>$(RepoRoot)out/</InstallDir>
+  </PropertyGroup>
+
+  <!--
+    Where the game's UnityEngine assemblies live. The default is the usual
+    Steam path; override it when the library is somewhere else:
+
+      dotnet build -c Release -p:SilksongManaged=/path/to/..._Data/Managed
+  -->
+  <PropertyGroup>
+    <SilksongManaged Condition="'$(SilksongManaged)' == ''">$(HOME)/.local/share/Steam/steamapps/common/Hollow Knight Silksong/Hollow Knight Silksong_Data/Managed</SilksongManaged>
+  </PropertyGroup>
+
+  <!--
+    Only UnityEngine. The game's own Assembly-CSharp is deliberately absent:
+    HealthManager is reached by reflection, so a Silksong patch does not
+    invalidate this build. See src/GameApi.cs.
+  -->
+  <ItemGroup>
+    <Reference Include="UnityEngine">
+      <HintPath>$(SilksongManaged)/UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(SilksongManaged)/UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UIModule">
+      <HintPath>$(SilksongManaged)/UnityEngine.UIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(SilksongManaged)/UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.TextRenderingModule">
+      <HintPath>$(SilksongManaged)/UnityEngine.TextRenderingModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.Physics2DModule">
+      <HintPath>$(SilksongManaged)/UnityEngine.Physics2DModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="CheckGameAssemblies" BeforeTargets="BeforeBuild">
+    <Error
+      Condition="!Exists('$(SilksongManaged)/UnityEngine.CoreModule.dll')"
+      Text="Silksong's Managed folder was not found at '$(SilksongManaged)'. Point the build at it with -p:SilksongManaged=&lt;path to ..._Data/Managed&gt;, or use 'just build', which finds it." />
+  </Target>
+
+  <!--
+    Assemble the installable folder. Keeping this in the build means a plain
+    'dotnet build -c Release' produces something ready to copy, with no extra
+    step to remember.
+  -->
+  <Target Name="AssembleInstallFolder" AfterTargets="Build">
+    <ItemGroup>
+      <Payload Include="$(TargetPath)" />
+      <Payload Include="$(RepoRoot)runtime/run.sh" />
+      <Payload Include="$(RepoRoot)third_party/libdoorstop.so" />
+    </ItemGroup>
+    <Copy SourceFiles="@(Payload)" DestinationFolder="$(InstallDir)" />
+    <Exec Command="chmod +x &quot;$(InstallDir)run.sh&quot;" />
+    <Message Importance="high" Text="Ready to install: $(InstallDir)" />
+  </Target>
+
+</Project>

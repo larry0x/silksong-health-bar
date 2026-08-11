@@ -1,0 +1,10 @@
+# Build outputs
+/build/
+/out/
+obj/
+bin/
+
+# Runtime
+health-bar.log
+
+.DS_Store

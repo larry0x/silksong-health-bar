@@ -1,0 +1,39 @@
+# License
+
+## This mod
+
+Copyright 2026 larry0x.
+
+This is a derivative work of **ShowDamage&HealthBar** by **@小海 Xiaohai**
+(<https://github.com/jcx515250418qq/Silksong_HealthBar>), which is released
+under the Creative Commons Attribution 4.0 International license. This fork
+carries the same license and the same attribution requirement.
+
+You may share and adapt this work, including commercially, provided you credit
+@小海 Xiaohai as the author of the original mod. Upstream asks in particular
+that the attribution be kept when the mod is promoted in videos, republished on
+other mod platforms, used commercially, or built upon further.
+
+Full license text: <https://creativecommons.org/licenses/by/4.0/legalcode>
+
+Summary: <https://creativecommons.org/licenses/by/4.0/>
+
+### What this fork changed
+
+The code was rewritten rather than copied: the loader, the polling manager, and
+the shared bar logic are new, and the config system, the in-game settings panel,
+the damage numbers, the custom-texture support, and the boss name lookup are
+gone. What is inherited is the design of the two health bars, their behavior,
+and every default value they are drawn with. That is enough to make this a
+derivative work, so the attribution above stands.
+
+## Bundled third-party code
+
+`third_party/libdoorstop.so` is Unity Doorstop by NeighTools, shipped
+unmodified under the GNU Lesser General Public License version 2.1. Its license
+text is in `third_party/UnityDoorstop-LICENSE` and its provenance is recorded in
+`third_party/README.md`.
+
+`runtime/run.sh` adapts the Steam argument rotation from Unity Doorstop's own
+`assets/nix/run.sh`, which is covered by the same LGPL-2.1 license. The
+adaptation is marked in the script's header comment.
