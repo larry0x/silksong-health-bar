@@ -17,7 +17,6 @@ on:
     paths:
       - "**.cs"
       - "**.csproj"
-      - ".csharpierrc.yaml"
       - "**/.editorconfig"
       - ".github/workflows/csharp.yml"
       - "flake.nix"
@@ -31,7 +30,6 @@ on:
     paths:
       - "**.cs"
       - "**.csproj"
-      - ".csharpierrc.yaml"
       - "**/.editorconfig"
       - ".github/workflows/csharp.yml"
       - "flake.nix"

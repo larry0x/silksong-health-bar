@@ -1,3 +1,0 @@
-# CSharpier configuration. Root .editorconfig is synced from larry0x/tools and
-# sets indent_size = 2 for [*]; keep C# at 4 spaces.
-indentSize: 4
