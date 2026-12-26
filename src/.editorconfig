@@ -1,0 +1,9 @@
+# C# uses 4-space indentation, overriding the 2-space default from the synced
+# root .editorconfig without modifying that synced file.
+[*.cs]
+indent_size = 4
+
+# This mod is injected into the game process via Unity Doorstop; every boundary
+# (entrypoint, assembly resolver, logger, reflection, Unity callbacks) must
+# catch Exception to log and degrade gracefully instead of crashing the game.
+dotnet_diagnostic.CA1031.severity = none

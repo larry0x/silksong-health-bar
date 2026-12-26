@@ -60,9 +60,7 @@ namespace SilksongHealthBar
         protected abstract void Teardown();
 
         /// <summary>Called every frame while visible, for bars that track the enemy.</summary>
-        protected virtual void Follow()
-        {
-        }
+        protected virtual void Follow() { }
 
         private void Start()
         {

@@ -1,27 +1,71 @@
-# List available recipes
-default:
-  @just --list
+# The routine recipes come from the tools repository, in base.just: format,
+# lint, test, and bump, for Nix, YAML, and Markdown. This file adds the C#
+# format and lint recipes (not upstreamed to tools) and the mod's own build,
+# install, and diagnostic recipes. It replaces `fmt`, `fmt-check`, and `lint`
+# from base.just so `just ci` includes the C# checks too.
+import 'base.just'
 
 # The mod runs from inside the clone: out/ is the installed folder, and Steam's
 # launch options point straight into it. Move or rename the clone and the launch
 # options need updating, which is what `just launch-option` is for.
 prefix := justfile_directory() / "out"
 
-# ---------------------------------- Build -----------------------------------
+# ------------------------------------ All -------------------------------------
+
+# Format every source
+[group('all')]
+fmt: fmt-nix fmt-rust fmt-python fmt-latex fmt-js fmt-toml fmt-yaml fmt-markdown fmt-csharp
+
+# Report formatting drift in every source, changing nothing
+[group('all')]
+fmt-check: fmt-check-nix fmt-check-rust fmt-check-python fmt-check-latex fmt-check-js fmt-check-toml fmt-check-yaml fmt-check-csharp
+
+# Lint every source
+[group('all')]
+lint: lint-nix lint-rust lint-lean lint-python lint-latex lint-js lint-toml lint-yaml lint-markdown lint-csharp
+
+# ------------------------------------- C# -------------------------------------
+
+# Format the C# sources
+[group('csharp')]
+[script]
+fmt-csharp:
+  {{ enter }}
+  step 'csharpier format' csharpier format .
+
+# Report C# formatting drift, changing nothing
+[group('csharp')]
+[script]
+fmt-check-csharp:
+  {{ enter }}
+  step 'csharpier check' csharpier check .
+
+# Compiles against stubs/UnityEngineStubs.cs with Roslyn analyzers enabled and
+# warnings treated as errors, emitting into src/bin/lint/ rather than out/.
+#
+# Lint the C# sources
+[group('csharp')]
+[script]
+lint-csharp:
+  {{ enter }}
+  step 'dotnet build (analyzers)' dotnet build src/SilksongHealthBar.csproj -c Release -p:UseUnityStubs=true -p:TreatWarningsAsErrors=true --no-incremental
+
+# ----------------------------------- Build ------------------------------------
 
 # Compile the mod and assemble out/
+[group('build')]
+[script]
 build:
-  #!/usr/bin/env bash
-  set -euo pipefail
+  {{ enter }}
   managed="$(just managed)"
   echo "using $managed"
-  dotnet build src/SilksongHealthBar.csproj -c Release -p:SilksongManaged="$managed"
+  step 'dotnet build' dotnet build src/SilksongHealthBar.csproj -c Release -p:SilksongManaged="$managed"
 
 # Print the path to Silksong's Managed folder, or fail saying where it looked
+[group('build')]
+[script]
 managed:
-  #!/usr/bin/env bash
-  set -euo pipefail
-
+  {{ enter }}
   # An explicit override wins, for an install this recipe cannot guess.
   if [ -n "${SILKSONG_MANAGED:-}" ]; then
     echo "$SILKSONG_MANAGED"
@@ -55,16 +99,19 @@ managed:
   exit 1
 
 # Remove the installed folder and build intermediates
+[group('build')]
 clean:
   rm -rf "{{ prefix }}" src/obj src/bin
 
-# --------------------------------- Install ----------------------------------
+# ---------------------------------- Install -----------------------------------
 
 # Print the line to paste into Steam's launch options for Silksong
+[group('install')]
 launch-option:
   @echo "{{ prefix }}/run.sh %command%"
 
 # What to do in Steam after a first build
+[group('install')]
 setup:
   @echo "Steam > Silksong > Properties > General > Launch Options:"
   @echo "  {{ prefix }}/run.sh %command%"
@@ -74,20 +121,24 @@ setup:
   @echo
   @echo "To uninstall, delete this clone. Clear the launch options too."
 
-# ------------------------------- Diagnostics --------------------------------
+# -------------------------------- Diagnostics ---------------------------------
 
 # Follow the log the launcher and the mod write
+[group('diagnostics')]
 log:
   tail -f "{{ prefix }}/health-bar.log"
 
 # Show the log from the most recent launch
+[group('diagnostics')]
 last-log:
   @cat "{{ prefix }}/health-bar.log"
 
 # Check that an install looks right
+[group('diagnostics')]
+[script]
 doctor:
-  #!/usr/bin/env bash
-  set -uo pipefail
+  {{ enter }}
+  set +e
   status=0
   check() {
     if eval "$2"; then echo "ok       $1"; else echo "MISSING  $1"; status=1; fi

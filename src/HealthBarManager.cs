@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using UnityEngine;
 
 namespace SilksongHealthBar
@@ -17,6 +18,11 @@ namespace SilksongHealthBar
     /// It also keeps the point that both bars measure their distance from,
     /// so the hero is looked up once per scan rather than once per enemy.
     /// </summary>
+    [SuppressMessage(
+        "Performance",
+        "CA1812:Avoid uninstantiated internal classes",
+        Justification = "Instantiated by Unity via GameObject.AddComponent."
+    )]
     internal sealed class HealthBarManager : MonoBehaviour
     {
         /// <summary>Scans to wait before complaining that the game types never showed up.</summary>
@@ -78,7 +84,7 @@ namespace SilksongHealthBar
             Log.Error("HealthManager never resolved, so no health bars will appear", null);
         }
 
-        private void UpdateReferencePoint()
+        private static void UpdateReferencePoint()
         {
             if (hero == null && GameApi.HeroControllerType != null)
             {
@@ -107,7 +113,10 @@ namespace SilksongHealthBar
 
         private void AttachBars()
         {
-            var managers = UnityEngine.Object.FindObjectsByType(GameApi.HealthManagerType, FindObjectsSortMode.None);
+            var managers = UnityEngine.Object.FindObjectsByType(
+                GameApi.HealthManagerType,
+                FindObjectsSortMode.None
+            );
             var attached = 0;
 
             foreach (var candidate in managers)
@@ -148,7 +157,13 @@ namespace SilksongHealthBar
             if (!announced && attached > 0)
             {
                 announced = true;
-                Log.Bars("first bars attached: " + attached + " of " + managers.Length + " enemies in the scene");
+                Log.Bars(
+                    "first bars attached: "
+                        + attached
+                        + " of "
+                        + managers.Length
+                        + " enemies in the scene"
+                );
             }
         }
 

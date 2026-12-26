@@ -1,3 +1,31 @@
+# Shared ignores from https://github.com/larry0x/tools, plus this repository's
+# build and runtime outputs. Kept repository-local rather than synced from
+# tools so `/out/` stays ignored without changing Steam's launch option path.
+
+# A folder where we dump all sorts of random things that we don't want committed.
+.scratch/
+
+# Editors
+.vscode/
+
+# macOS
+.DS_Store
+
+# direnv's cache of the dev shell
+.direnv/
+
+# Nix build output. `nix build` writes a symlink, not a folder, so these
+# patterns carry no trailing slash, which would match folders only. A package
+# with several outputs writes one result-<output> link per extra output.
+/result
+/result-*
+
+# Temporary backups during development work
+/.backups/
+
+# Logs of recipe runs
+/.logs/
+
 # The installed mod. Built in place; Steam's launch options point into it.
 /out/
 
@@ -7,6 +35,3 @@ bin/
 
 # Runtime
 health-bar.log
-
-# macOS
-.DS_Store

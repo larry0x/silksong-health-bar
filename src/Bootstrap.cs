@@ -37,7 +37,8 @@ namespace SilksongHealthBar
 
         private static void OnActiveSceneChanged(Scene from, Scene to) => Go("activeSceneChanged");
 
-        private static void OnLogMessage(string condition, string stackTrace, LogType type) => Go("logMessageReceived");
+        private static void OnLogMessage(string condition, string stackTrace, LogType type) =>
+            Go("logMessageReceived");
 
         private static void Go(string trigger)
         {
