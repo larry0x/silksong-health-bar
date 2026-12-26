@@ -39,11 +39,10 @@ The compile needs Silksong's own UnityEngine assemblies, so it has to happen on 
 ```sh
 git clone https://github.com/larry0x/silksong-health-bar
 cd silksong-health-bar
-nix develop
 just build
 ```
 
-`just build` finds the game by reading Steam's `libraryfolders.vdf`, so a game on a second drive is found too. If it cannot work the path out, it says where it looked; set `SILKSONG_MANAGED` to the `..._Data/Managed` folder and run it again.
+`just build` enters the Nix dev shell automatically (so the host only needs `nix` and `just`; if `direnv` is enabled, `.envrc` also loads the shell on `cd`), and finds the game by reading Steam's `libraryfolders.vdf`, so a game on a second drive is found too. If it cannot work the path out, it says where it looked; set `SILKSONG_MANAGED` to the `..._Data/Managed` folder and run it again.
 
 The result is `out/`, which is the mod, ready to run.
 

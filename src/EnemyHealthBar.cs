@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,9 +13,18 @@ namespace SilksongHealthBar
     /// to face the other way, and a parented bar would flip with them, drawing
     /// health right to left and mirroring the text.
     /// </summary>
+    [SuppressMessage(
+        "Performance",
+        "CA1812:Avoid uninstantiated internal classes",
+        Justification = "Instantiated by Unity via GameObject.AddComponent."
+    )]
     internal sealed class EnemyHealthBar : HealthBarBase
     {
-        private static readonly Vector3 NumbersOffset = new Vector3(0f, Style.Enemy.NumbersWorldOffset, 0f);
+        private static readonly Vector3 NumbersOffset = new Vector3(
+            0f,
+            Style.Enemy.NumbersWorldOffset,
+            0f
+        );
 
         private GameObject barRoot;
         private GameObject numbersRoot;
@@ -28,14 +38,17 @@ namespace SilksongHealthBar
         protected override bool ActivateOnAnyChange => true;
 
         protected override bool Suppressed =>
-            TimeSinceChange >= Style.Enemy.HideDelay ||
-            (hitbox != null && !hitbox.enabled);
+            TimeSinceChange >= Style.Enemy.HideDelay || (hitbox != null && !hitbox.enabled);
 
         protected override void Build()
         {
             hitbox = GetComponent<Collider2D>();
 
-            barRoot = NewWorldCanvas("SilksongHealthBar_Bar", Style.Enemy.Size, Style.Enemy.SortingOrder);
+            barRoot = NewWorldCanvas(
+                "SilksongHealthBar_Bar",
+                Style.Enemy.Size,
+                Style.Enemy.SortingOrder
+            );
 
             var background = Ui.NewImage("Background", barRoot.transform, Style.Enemy.Background);
             Ui.Stretch(Ui.RectOf(background.gameObject));
@@ -47,17 +60,28 @@ namespace SilksongHealthBar
                 0f,
                 Style.Enemy.FillMarginBottom,
                 0f,
-                Style.Enemy.FillMarginTop);
+                Style.Enemy.FillMarginTop
+            );
 
             // The numbers sit on their own canvas so they draw over the bar
             // and are not clipped by it.
             var numbersSize = new Vector2(
                 Mathf.Max(100f, Style.Enemy.NumbersFontSize * 6f),
-                Mathf.Max(30f, Style.Enemy.NumbersFontSize * 1.5f));
+                Mathf.Max(30f, Style.Enemy.NumbersFontSize * 1.5f)
+            );
 
-            numbersRoot = NewWorldCanvas("SilksongHealthBar_Numbers", numbersSize, Style.Enemy.NumbersSortingOrder);
+            numbersRoot = NewWorldCanvas(
+                "SilksongHealthBar_Numbers",
+                numbersSize,
+                Style.Enemy.NumbersSortingOrder
+            );
 
-            numbers = Ui.NewText("Numbers", numbersRoot.transform, Style.Enemy.NumbersFontSize, Style.Enemy.Numbers);
+            numbers = Ui.NewText(
+                "Numbers",
+                numbersRoot.transform,
+                Style.Enemy.NumbersFontSize,
+                Style.Enemy.Numbers
+            );
             if (numbers != null)
             {
                 Ui.Stretch(Ui.RectOf(numbers.gameObject));
@@ -115,7 +139,8 @@ namespace SilksongHealthBar
 
                 // Once the fill has retreated past the text, the dark colour
                 // would sit on the dark background and vanish.
-                numbers.color = Fraction < Style.LowHealthWhiteFraction ? Color.white : Style.Enemy.Numbers;
+                numbers.color =
+                    Fraction < Style.LowHealthWhiteFraction ? Color.white : Style.Enemy.Numbers;
             }
         }
 

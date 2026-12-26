@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
-  <PropertyGroup>
-    <!--
+    <PropertyGroup>
+        <!--
       netstandard2.1, because that is what Silksong's own assemblies target.
       Building against 2.0 fails with CS1705 on every UnityEngine reference:
       "uses netstandard 2.1.0.0 which has a higher version than referenced
@@ -12,84 +11,114 @@
       Framework would pull Microsoft.NETFramework.ReferenceAssemblies from
       NuGet. This project is meant to build offline from a clean checkout.
     -->
-    <TargetFramework>netstandard2.1</TargetFramework>
-    <AssemblyName>SilksongHealthBar</AssemblyName>
-    <RootNamespace>SilksongHealthBar</RootNamespace>
-    <LangVersion>latest</LangVersion>
-    <Version>1.0.0</Version>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <AssemblyName>SilksongHealthBar</AssemblyName>
+        <RootNamespace>SilksongHealthBar</RootNamespace>
+        <LangVersion>latest</LangVersion>
+        <Version>1.0.0</Version>
 
-    <!--
+        <!--
+      Roslyn analyzers run during build and lint. `just lint-csharp` adds
+      `-p:TreatWarningsAsErrors=true` so any analyzer finding fails CI.
+    -->
+        <EnableNETAnalyzers>true</EnableNETAnalyzers>
+        <AnalysisLevel>latest-all</AnalysisLevel>
+        <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+        <!--
       Three entries in the installed folder and nothing else, so drop the .pdb,
       the framework subdirectory, and the deps.json. Nothing reads a deps file
       here: Doorstop hands the assembly to the game's own Mono runtime, which
       resolves by probing, not by manifest.
     -->
-    <DebugType>none</DebugType>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <GenerateDependencyFile>false</GenerateDependencyFile>
+        <DebugType>none</DebugType>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <GenerateDependencyFile>false</GenerateDependencyFile>
 
-    <!-- Unity's assemblies are .NET Framework, which trips these on a netstandard build. -->
-    <NoWarn>$(NoWarn);CS1701;CS1702;NU1701</NoWarn>
+        <!-- Unity's assemblies are .NET Framework, which trips these on a netstandard build. -->
+        <NoWarn>$(NoWarn);CS1701;CS1702;NU1701</NoWarn>
 
-    <RepoRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..'))</RepoRoot>
+        <RepoRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..'))</RepoRoot>
 
-    <!--
+        <!--
+      When linting without a local Silksong install (`-p:UseUnityStubs=true`),
+      emit nothing into out/ so the installed mod folder is never polluted with
+      a stub-compiled assembly.
+    -->
+        <OutDir Condition="'$(OutDir)' == '' and '$(UseUnityStubs)' == 'true'"
+            >$(MSBuildProjectDirectory)/bin/lint/</OutDir>
+
+        <!--
       out/ is not a staging area that gets copied somewhere else: it is the
       installed mod, and Steam's launch options point straight into it. So
       build directly here, rather than building elsewhere and copying.
     -->
-    <OutDir Condition="'$(OutDir)' == ''">$(RepoRoot)out/</OutDir>
-  </PropertyGroup>
+        <OutDir Condition="'$(OutDir)' == ''">$(RepoRoot)out/</OutDir>
+    </PropertyGroup>
 
-  <!--
+    <!--
     Where the game's UnityEngine assemblies live. The default is the usual
     Steam path; override it when the library is somewhere else:
 
       dotnet build -c Release -p:SilksongManaged=/path/to/..._Data/Managed
   -->
-  <PropertyGroup>
-    <SilksongManaged Condition="'$(SilksongManaged)' == ''">$(HOME)/.local/share/Steam/steamapps/common/Hollow Knight Silksong/Hollow Knight Silksong_Data/Managed</SilksongManaged>
-  </PropertyGroup>
+    <PropertyGroup>
+        <SilksongManaged Condition="'$(SilksongManaged)' == ''"
+            >$(HOME)/.local/share/Steam/steamapps/common/Hollow Knight Silksong/Hollow Knight Silksong_Data/Managed</SilksongManaged>
+    </PropertyGroup>
 
-  <!--
+    <!--
     Only UnityEngine. The game's own Assembly-CSharp is deliberately absent:
     HealthManager is reached by reflection, so a Silksong patch does not
     invalidate this build. See src/GameApi.cs.
   -->
-  <ItemGroup>
-    <Reference Include="UnityEngine">
-      <HintPath>$(SilksongManaged)/UnityEngine.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="UnityEngine.CoreModule">
-      <HintPath>$(SilksongManaged)/UnityEngine.CoreModule.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="UnityEngine.UIModule">
-      <HintPath>$(SilksongManaged)/UnityEngine.UIModule.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="UnityEngine.UI">
-      <HintPath>$(SilksongManaged)/UnityEngine.UI.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="UnityEngine.TextRenderingModule">
-      <HintPath>$(SilksongManaged)/UnityEngine.TextRenderingModule.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="UnityEngine.Physics2DModule">
-      <HintPath>$(SilksongManaged)/UnityEngine.Physics2DModule.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-  </ItemGroup>
+    <ItemGroup Condition="'$(UseUnityStubs)' != 'true'">
+        <Reference Include="UnityEngine">
+            <HintPath>$(SilksongManaged)/UnityEngine.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="UnityEngine.CoreModule">
+            <HintPath>$(SilksongManaged)/UnityEngine.CoreModule.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="UnityEngine.UIModule">
+            <HintPath>$(SilksongManaged)/UnityEngine.UIModule.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="UnityEngine.UI">
+            <HintPath>$(SilksongManaged)/UnityEngine.UI.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="UnityEngine.TextRenderingModule">
+            <HintPath>$(SilksongManaged)/UnityEngine.TextRenderingModule.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="UnityEngine.Physics2DModule">
+            <HintPath>$(SilksongManaged)/UnityEngine.Physics2DModule.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+    </ItemGroup>
 
-  <Target Name="CheckGameAssemblies" BeforeTargets="BeforeBuild">
-    <Error
-      Condition="!Exists('$(SilksongManaged)/UnityEngine.CoreModule.dll')"
-      Text="Silksong's Managed folder was not found at '$(SilksongManaged)'. Point the build at it with -p:SilksongManaged=&lt;path to ..._Data/Managed&gt;, or use 'just build', which finds it." />
-  </Target>
+    <!--
+    Lint-only compile-time stubs of the UnityEngine APIs referenced above,
+    for machines without Silksong installed (macOS, GitHub Actions).
+  -->
+    <ItemGroup Condition="'$(UseUnityStubs)' == 'true'">
+        <Compile Include="$(RepoRoot)stubs/UnityEngineStubs.cs" Link="UnityEngineStubs.cs" />
+    </ItemGroup>
 
-  <!--
+    <Target
+        Name="CheckGameAssemblies"
+        BeforeTargets="BeforeBuild"
+        Condition="'$(UseUnityStubs)' != 'true'"
+    >
+        <Error
+            Condition="!Exists('$(SilksongManaged)/UnityEngine.CoreModule.dll')"
+            Text="Silksong's Managed folder was not found at '$(SilksongManaged)'. Point the build at it with -p:SilksongManaged=&lt;path to ..._Data/Managed&gt;, or use 'just build', which finds it."
+        />
+    </Target>
+
+    <!--
     Finish the installed folder off with the two files that are not compiled.
     They are symlinked rather than copied, so the tracked file in the
     repository is the only copy there is: editing runtime/run.sh changes what
@@ -101,11 +130,10 @@
     out/, the real directory holding the .dll and the .so, rather than on the
     directory the link points into.
   -->
-  <Target Name="LinkRuntimeFiles" AfterTargets="Build">
-    <Exec Command="ln -sfn ../runtime/run.sh &quot;$(OutDir)run.sh&quot;" />
-    <Exec Command="ln -sfn ../third_party/libdoorstop.so &quot;$(OutDir)libdoorstop.so&quot;" />
-    <Message Importance="high" Text="Installed to $(OutDir)" />
-    <Message Importance="high" Text="Steam launch options: $(OutDir)run.sh %25command%25" />
-  </Target>
-
+    <Target Name="LinkRuntimeFiles" AfterTargets="Build" Condition="'$(UseUnityStubs)' != 'true'">
+        <Exec Command="ln -sfn ../runtime/run.sh &quot;$(OutDir)run.sh&quot;" />
+        <Exec Command="ln -sfn ../third_party/libdoorstop.so &quot;$(OutDir)libdoorstop.so&quot;" />
+        <Message Importance="high" Text="Installed to $(OutDir)" />
+        <Message Importance="high" Text="Steam launch options: $(OutDir)run.sh %25command%25" />
+    </Target>
 </Project>

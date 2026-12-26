@@ -109,7 +109,13 @@ namespace SilksongHealthBar
         }
 
         /// <summary>Fill the parent, inset by the given margins.</summary>
-        internal static void Stretch(RectTransform rect, float left = 0f, float bottom = 0f, float right = 0f, float top = 0f)
+        internal static void Stretch(
+            RectTransform rect,
+            float left = 0f,
+            float bottom = 0f,
+            float right = 0f,
+            float top = 0f
+        )
         {
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
@@ -121,8 +127,15 @@ namespace SilksongHealthBar
         /// A non-interactive slider whose fill rectangle spans the given
         /// margins. Returns the slider; its fill Image is the caller's to keep.
         /// </summary>
-        internal static Slider NewSlider(string name, Transform parent, Color fill,
-                                         float left, float bottom, float right, float top)
+        internal static Slider NewSlider(
+            string name,
+            Transform parent,
+            Color fill,
+            float left,
+            float bottom,
+            float right,
+            float top
+        )
         {
             var host = new GameObject(name);
             var slider = host.AddComponent<Slider>();

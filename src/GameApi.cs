@@ -61,17 +61,29 @@ namespace SilksongHealthBar
                     return false;
                 }
 
-                hpField = HealthManagerType.GetField("hp", BindingFlags.Public | BindingFlags.Instance);
+                hpField = HealthManagerType.GetField(
+                    "hp",
+                    BindingFlags.Public | BindingFlags.Instance
+                );
 
                 if (hpField == null || hpField.FieldType != typeof(int))
                 {
-                    Log.Error("HealthManager has no public int field named hp; the game's API changed", null);
+                    Log.Error(
+                        "HealthManager has no public int field named hp; the game's API changed",
+                        null
+                    );
                     HealthManagerType = null;
                     return false;
                 }
 
-                Log.Bars("resolved HealthManager.hp" +
-                         (HeroControllerType == null ? ", HeroController missing, will use the camera" : " and HeroController"));
+                Log.Bars(
+                    "resolved HealthManager.hp"
+                        + (
+                            HeroControllerType == null
+                                ? ", HeroController missing, will use the camera"
+                                : " and HeroController"
+                        )
+                );
                 return true;
             }
             catch (Exception error)

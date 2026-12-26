@@ -190,7 +190,10 @@ namespace SilksongHealthBar
 
                 if (Volatile.Read(ref armed) == 0)
                 {
-                    Log.Error("gave up waiting for " + GameAssemblyName + ", no health bars this session", null);
+                    Log.Error(
+                        "gave up waiting for " + GameAssemblyName + ", no health bars this session",
+                        null
+                    );
                 }
             }
             catch (Exception error)

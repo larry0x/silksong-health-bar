@@ -66,7 +66,12 @@ namespace SilksongHealthBar
                 text.Append(current.GetType().Name).Append(": ").Append(current.Message);
             }
 
-            text.Append(" | ").Append((error.StackTrace ?? string.Empty).Replace("\n", " / ").Trim());
+            text.Append(" | ")
+                .Append(
+                    (error.StackTrace ?? string.Empty)
+                        .Replace("\n", " / ", StringComparison.Ordinal)
+                        .Trim()
+                );
             return text.ToString();
         }
 
@@ -79,8 +84,17 @@ namespace SilksongHealthBar
 
             try
             {
-                var stamp = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
-                var line = string.Format(CultureInfo.InvariantCulture, "{0} {1,-8} {2}\n", stamp, tag, message);
+                var stamp = DateTime.UtcNow.ToString(
+                    "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                    CultureInfo.InvariantCulture
+                );
+                var line = string.Format(
+                    CultureInfo.InvariantCulture,
+                    "{0} {1,-8} {2}\n",
+                    stamp,
+                    tag,
+                    message
+                );
 
                 lock (Gate)
                 {

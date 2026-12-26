@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,6 +17,11 @@ namespace SilksongHealthBar
     /// SetActive. Re-activating a screen-space canvas rebuilds its layout, and
     /// that shows up as a stutter at the exact moment a boss fight starts.
     /// </summary>
+    [SuppressMessage(
+        "Performance",
+        "CA1812:Avoid uninstantiated internal classes",
+        Justification = "Instantiated by Unity via GameObject.AddComponent."
+    )]
     internal sealed class BossHealthBar : HealthBarBase
     {
         /// <summary>The name the game gives the boss whose bar must stay hidden at full health.</summary>
@@ -78,10 +84,16 @@ namespace SilksongHealthBar
                 Style.Boss.FillMarginLeft,
                 Style.Boss.FillMarginBottom,
                 Style.Boss.FillMarginRight,
-                Style.Boss.FillMarginTop);
+                Style.Boss.FillMarginTop
+            );
 
             // A child of the canvas, not of the bar, so the fill cannot clip it.
-            numbers = Ui.NewText("Numbers", root.transform, Style.Boss.NumbersFontSize, Style.Boss.Numbers);
+            numbers = Ui.NewText(
+                "Numbers",
+                root.transform,
+                Style.Boss.NumbersFontSize,
+                Style.Boss.Numbers
+            );
             if (numbers != null)
             {
                 numbersRect = Ui.RectOf(numbers.gameObject);
@@ -120,7 +132,8 @@ namespace SilksongHealthBar
             if (numbers != null)
             {
                 numbers.text = DisplayHp + "/" + MaxHp;
-                numbers.color = Fraction < Style.LowHealthWhiteFraction ? Color.white : Style.Boss.Numbers;
+                numbers.color =
+                    Fraction < Style.LowHealthWhiteFraction ? Color.white : Style.Boss.Numbers;
             }
         }
 
